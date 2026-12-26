@@ -6,7 +6,6 @@ import App from "@/app/App";
 import { api, ApiError } from "@/lib/api";
 import { clearAllDeviceKeys, exportAccountPublicKeyJwk, getAccountKeyKid } from "@/lib/deviceAuth";
 import { queryClient } from "@/lib/queryClient";
-import { queryKeys } from "@/lib/queryKeys";
 import { useAppStore } from "@/store";
 
 vi.mock("@/lib/deviceAuthWs", () => ({ connectDeviceAuthWs: vi.fn(() => () => {}) }));
@@ -179,14 +178,14 @@ describe("signing in, one step at a time", () => {
     codeSignsIn();
     const revoke = vi.spyOn(api, "revokeAccountDevice").mockResolvedValue(undefined as never);
     await toApproval();
-    await enterEmailedCode();
-    await signedIn();
-    expect(sendCode).toHaveBeenCalledTimes(1);
+    // Set before sign-in: the sheet closes itself if the first list it gets has no other device.
     devices = [
       { kid: (await getAccountKeyKid())!, label: "This laptop", addedAt: null },
       { kid: "kid-phone", label: "Old phone", addedAt: "2026-01-01" },
     ];
-    await act(() => queryClient.invalidateQueries({ queryKey: queryKeys.accountDevices("u1") }));
+    await enterEmailedCode();
+    await signedIn();
+    expect(sendCode).toHaveBeenCalledTimes(1);
 
     const sheet = await screen.findByRole("dialog", { name: "Still have your old device?" });
     expect(within(sheet).queryByText("This laptop")).not.toBeInTheDocument();
