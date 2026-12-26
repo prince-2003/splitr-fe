@@ -1,4 +1,4 @@
-import { paiseToRupees, rupeesToPaise } from "@/contract";
+import { paiseToRupees, planTransfers, rupeesToPaise } from "@/contract";
 import type { DebtEdge, Expense, ExpenseSplit, ExpenseStatus, Person, Settlement, SettlementStatus } from "@/domain/types";
 
 export function toPaise(amount: number): number {
@@ -146,38 +146,8 @@ export function getUserImpactOnExpense(expense: Expense, userId: string): number
   return diffPaise === 0 ? 0 : diffPaise / 100;
 }
 
-/**
- * Computes simplified minimum-transaction debts from net balances using integer paise.
- */
+/** Who pays whom, from net balances in rupees. The same planner the server runs. */
 export function computeSimplifiedDebts(balances: Record<string, number>): DebtEdge[] {
-  const debtors: { id: string; paise: number }[] = [];
-  const creditors: { id: string; paise: number }[] = [];
-
-  for (const [id, bal] of Object.entries(balances)) {
-    const paise = toPaise(bal);
-    if (paise <= -1) debtors.push({ id, paise: -paise });
-    else if (paise >= 1) creditors.push({ id, paise });
-  }
-
-  debtors.sort((a, b) => b.paise - a.paise);
-  creditors.sort((a, b) => b.paise - a.paise);
-
-  const edges: DebtEdge[] = [];
-  while (debtors.length > 0 && creditors.length > 0) {
-    const d = debtors[0];
-    const c = creditors[0];
-    const amtPaise = Math.min(d.paise, c.paise);
-
-    if (amtPaise >= 1) {
-      edges.push({ from: d.id, to: c.id, amount: amtPaise / 100 });
-    }
-
-    d.paise -= amtPaise;
-    c.paise -= amtPaise;
-
-    if (d.paise < 1) debtors.shift();
-    if (c.paise < 1) creditors.shift();
-  }
-
-  return edges;
+  const paise = Object.entries(balances).map(([id, bal]) => [id, toPaise(bal)] as const);
+  return planTransfers(paise).map((t) => ({ from: t.from, to: t.to, amount: t.paise / 100 }));
 }

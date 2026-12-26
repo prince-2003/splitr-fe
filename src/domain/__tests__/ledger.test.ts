@@ -10,6 +10,7 @@ import {
   computeSimplifiedDebts,
   getUserImpactOnExpense,
 } from "@/domain/ledger/balances";
+import vectors from "@/contract/vectors.json";
 import {
   computeKittyPoolBalance,
   computeKittyRemainingPaise,
@@ -219,6 +220,15 @@ describe("computeGroupBalances, computeSimplifiedDebts", () => {
       b: -50,
       c: -150,
     });
+  });
+
+  it("lists the same payments as the server for every shared case", () => {
+    for (const c of vectors.transfers) {
+      const rupees = Object.fromEntries(Object.entries(c.balances).map(([id, p]) => [id, p / 100]));
+      expect(computeSimplifiedDebts(rupees), c.name).toEqual(
+        c.transfers.map(([from, to, p]) => ({ from, to, amount: Number(p) / 100 }))
+      );
+    }
   });
 
   it("computes minimum-transaction simplified debts", () => {
