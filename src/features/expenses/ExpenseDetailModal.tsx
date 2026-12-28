@@ -4,9 +4,11 @@ import { CATEGORY_META } from "@/domain/categories";
 import {
   expenseStatusOf,
   getUserImpactOnExpense,
+  shareOf,
   isExpenseLocked,
 } from "@/domain/ledger/balances";
 import { formatINR, formatShortDate } from "@/domain/ledger/format";
+import { isKittyMoney } from "@/domain/ledger/kitty";
 import {
   ExpenseConfirmationPanel,
   ExpenseStatusBadge,
@@ -141,6 +143,9 @@ export function ExpenseDetailModal({
       ? getUserImpactOnExpense(expense, currentUserId)
       : 0;
   const isSettled = Math.abs(impact) < 0.01;
+  const kitty = Boolean(expense && isKittyMoney(expense));
+  const isTopUp = expense?.kind === "kitty_topup";
+  const myShare = expense ? (shareOf(expense.splits, currentUserId) ?? 0) : 0;
 
   const handleDelete = async () => {
     if (!expense || deleting) return;
@@ -249,12 +254,20 @@ export function ExpenseDetailModal({
           <div className="grid grid-cols-2 gap-2">
             <div className="bg-light-surface-subtle rounded-xl px-3.5 py-3">
               <span className="block text-label-sm text-light-on-surface-muted">
-                Your net impact
+                {!kitty
+                  ? "Your net impact"
+                  : isTopUp
+                    ? "Received by"
+                    : expense.kind === "kitty_refund"
+                      ? "Back to you"
+                      : "Your share"}
               </span>
               <span
                 className={`block mt-0.5 text-mono-md font-semibold ${
-                  isInactive || isSettled
+                  isInactive || (!kitty && isSettled)
                     ? "text-light-on-surface-muted"
+                    : kitty
+                      ? "text-light-on-surface"
                     : impact > 0
                       ? "text-light-success"
                       : "text-light-error"
@@ -264,9 +277,13 @@ export function ExpenseDetailModal({
                   ? status === "pending"
                     ? "Not counted yet"
                     : "Not counted"
-                  : isSettled
-                    ? "Settled"
-                    : formatINR(impact, true)}
+                  : isTopUp
+                    ? people.find((person) => person.id === expense.splits[0]?.personId)?.name || "Member"
+                    : kitty
+                      ? formatINR(myShare)
+                      : isSettled
+                        ? "Settled"
+                        : formatINR(impact, true)}
               </span>
             </div>
 
@@ -275,7 +292,7 @@ export function ExpenseDetailModal({
                 Paid by
               </span>
               <span className="block mt-0.5 text-title-md text-light-on-surface font-semibold truncate">
-                {payerName}
+                {kitty && !isTopUp ? "Kitty" : payerName}
               </span>
             </div>
           </div>
@@ -292,7 +309,7 @@ export function ExpenseDetailModal({
                   s.personId === currentUserId
                     ? "You"
                     : s.name || member?.name.split(" ")[0] || "Member";
-                const isPayer = s.personId === expense.paidBy;
+                const isPayer = !kitty && s.personId === expense.paidBy;
 
                 return (
                   <span

@@ -115,6 +115,49 @@ describe("how this adds up", () => {
   });
 });
 
+describe("how this adds up with a kitty", () => {
+  const pot = { ...group, kittyEnabled: true, kittyHolder: "asha" } as Group;
+  const topUp = (id: string, by: string) =>
+    expense(id, "Top up", by, [["asha", 1000]], { kind: "kitty_topup" });
+  const flow = [
+    topUp("t1", "me"),
+    topUp("t2", "asha"),
+    expense("k1", "Taxi", "asha", [["me", 300], ["asha", 300]], { source: "kitty" }),
+    expense("k2", "Refund", "asha", [["me", 700], ["asha", 700]], { kind: "kitty_refund" }),
+  ];
+
+  it("counts a refund as money back, not spending", () => {
+    const b = balanceBreakdown(pot, flow, [], "me");
+    expect(b).toMatchObject({ share: 300, paid: 1000, returned: 700, kitty: 0, balance: 0 });
+    expect(b.items.map((i) => [i.expense.title, i.impact])).toEqual([["Top up", 1000], ["Taxi", 300], ["Refund", 700]]);
+  });
+
+  it("does not count money the holder received or paid out of the pot as theirs", () => {
+    const b = balanceBreakdown(pot, flow, [], "asha");
+    expect(b).toMatchObject({ share: 300, paid: 1000, returned: 700, kitty: 0, balance: 0 });
+  });
+
+  it("shows a stake still in the pot the same way for holder and contributor", () => {
+    for (const who of ["me", "asha"]) {
+      const b = balanceBreakdown(pot, flow.slice(0, 3), [], who);
+      expect(b).toMatchObject({ share: 300, paid: 1000, returned: 0, kitty: -700, balance: 0 });
+    }
+  });
+
+  it("never says kitty money is owed", () => {
+    render(
+      <NetPositionAndSettlementsPanel groups={[pot]} people={people} expenses={flow} settlements={[]} onSettleEdge={vi.fn()} />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "See the breakdown" }));
+    const text = screen.getByRole("dialog", { name: "Your balance" }).textContent;
+    expect(text).toMatch(/Your share of spending₹300|Your share of spending− ₹300/);
+    expect(text).toMatch(/Returned from the kitty/);
+    expect(text).toMatch(/From kitty₹300your share/);
+    expect(text).toMatch(/Returned₹700back to you/);
+    expect(text).not.toMatch(/you owe|you get back|Asha paid/);
+  });
+});
+
 describe("expenses between you two", () => {
   beforeEach(() => {
     signIn();

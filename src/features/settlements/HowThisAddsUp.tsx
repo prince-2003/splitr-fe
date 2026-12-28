@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { balanceBreakdown } from "@/domain/ledger/breakdown";
 import { formatINR, formatShortDate } from "@/domain/ledger/format";
+import { isKittyMoney, paidLine } from "@/domain/ledger/kitty";
 import type { DebtEdge, Expense, Group, Person, Settlement } from "@/domain/types";
 import { BottomSheet } from "@/components/BottomSheet";
 import { Button } from "@/components/Button";
@@ -47,6 +48,7 @@ export function HowThisAddsUp({
   const rest: [string, number][] = [
     ["You sent", b.sent],
     ["You received", -b.received],
+    ["Returned from the kitty", -b.returned],
     ["Held in the kitty", b.kitty],
   ];
   const rows = [...(owed ? [paid, share] : [share, paid]), ...rest]
@@ -148,14 +150,20 @@ export function HowThisAddsUp({
                       </span>
                       <span className="block text-caption text-light-on-surface-muted truncate">
                         {formatShortDate(expense.date)} ·{" "}
-                        {expense.paidBy === currentUserId ? "You paid" : `${nameOf(expense.paidBy)} paid`}
+                        {paidLine(expense, expense.paidBy === currentUserId ? "You" : nameOf(expense.paidBy))}
                       </span>
                     </span>
                     <span className="text-right shrink-0">
                       <span className="block text-mono-sm text-light-on-surface">{formatINR(Math.abs(impact))}</span>
-                      <span className={`block text-caption ${impact < 0 ? "text-light-error" : "text-light-success"}`}>
-                        {impact < 0 ? "you owe" : "you get back"}
-                      </span>
+                      {isKittyMoney(expense) ? (
+                        <span className="block text-caption text-light-on-surface-muted">
+                          {expense.kind === "kitty_topup" ? "into kitty" : expense.kind === "kitty_refund" ? "back to you" : "your share"}
+                        </span>
+                      ) : (
+                        <span className={`block text-caption ${impact < 0 ? "text-light-error" : "text-light-success"}`}>
+                          {impact < 0 ? "you owe" : "you get back"}
+                        </span>
+                      )}
                     </span>
                   </li>
                 ))}

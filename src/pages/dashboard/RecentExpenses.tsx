@@ -3,14 +3,14 @@ import { motion } from "motion/react";
 import { CATEGORY_META } from "@/domain/categories";
 import {
   expenseStatusOf,
-  getUserImpactOnExpense,
   isActiveExpense,
 } from "@/domain/ledger/balances";
 import { formatINR, formatShortDate } from "@/domain/ledger/format";
+import { ImpactAmount } from "@/features/expenses/ImpactAmount";
+import { paidLine } from "@/domain/ledger/kitty";
 import { useAppStore } from "@/store";
 import type { Expense, Group, Person } from "@/domain/types";
 import { Card } from "@/components/Card";
-import { CurrencyText } from "@/components/CurrencyText";
 import { CategoryGlyph, Icon } from "@/components/Icon";
 import { LIST_SPRING, staggerDelay } from "@/components/motion";
 import { StatusTag } from "@/components/StatusTag";
@@ -80,9 +80,6 @@ export function RecentExpenses({
 
       <Card variant="elevated" padding="none" className="divide-y divide-warm-stone overflow-hidden">
         {recentExpenses.map((e, idx) => {
-          const impact = currentUserId
-            ? getUserImpactOnExpense(e, currentUserId)
-            : 0;
           const payer = personById(e.paidBy);
           const payerLabel =
             e.paidBy === currentUserId
@@ -126,7 +123,7 @@ export function RecentExpenses({
                   </p>
                   <p className="text-body-sm text-light-on-surface-muted truncate">
                     {formatShortDate(e.date)} · {grp?.name ? `${grp.name} · ` : ""}
-                    {payerLabel} paid{" "}
+                    {paidLine(e, payerLabel)}{" "}
                     <span>{formatINR(e.amount)}</span>
                   </p>
                 </div>
@@ -139,18 +136,8 @@ export function RecentExpenses({
                   <StatusTag tone={expenseStatusOf(e) === "rejected" ? "coral" : "amber"}>
                     {expenseStatusOf(e) === "rejected" ? "Rejected" : "Pending"}
                   </StatusTag>
-                ) : Math.abs(impact) < 0.01 ? (
-                  <span className="text-mono-md text-light-on-surface-muted block">
-                    <span aria-hidden="true">—</span>
-                    <span className="sr-only">No change for you</span>
-                  </span>
                 ) : (
-                  <CurrencyText
-                    amount={impact}
-                    showSign
-                    semantic
-                    className="text-mono-md font-semibold block"
-                  />
+                  <ImpactAmount expense={e} currentUserId={currentUserId} />
                 )}
               </div>
             </motion.button>

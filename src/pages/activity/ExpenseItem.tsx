@@ -1,14 +1,14 @@
 import { motion } from "motion/react";
 import {
   expenseStatusOf,
-  getUserImpactOnExpense,
   isActiveExpense,
 } from "@/domain/ledger/balances";
 import { formatINR } from "@/domain/ledger/format";
 import { ExpenseStatusBadge } from "@/features/expenses/ExpenseConfirmation";
+import { ImpactAmount } from "@/features/expenses/ImpactAmount";
+import { paidLine } from "@/domain/ledger/kitty";
 import { useAppStore } from "@/store";
 import type { Expense, Group, Person } from "@/domain/types";
-import { CurrencyText } from "@/components/CurrencyText";
 import { StatusTag } from "@/components/StatusTag";
 import { CategoryGlyph } from "@/components/Icon";
 import { rowMotionProps } from "@/components/motion";
@@ -38,9 +38,6 @@ export function ExpenseItem({
 }: ExpenseItemProps) {
   const setActiveNav = useAppStore((s) => s.setActiveNav);
   const personById = (id: string) => people.find((p) => p.id === id);
-  const impact = currentUserId
-    ? getUserImpactOnExpense(e, currentUserId)
-    : 0;
   const payerName =
     e.paidBy === currentUserId
       ? "You"
@@ -73,7 +70,7 @@ export function ExpenseItem({
           </p>
           <p className="text-body-sm text-light-on-surface-muted truncate">
             {grp ? `${grp.name} · ` : ""}
-            {payerName} paid{" "}
+            {paidLine(e, payerName)}{" "}
             <span>{formatINR(e.amount)}</span>
           </p>
         </div>
@@ -88,18 +85,8 @@ export function ExpenseItem({
             people={people}
             currentUserId={currentUserId}
           />
-        ) : Math.abs(impact) < 0.01 ? (
-          <span className="text-mono-md text-light-on-surface-muted block">
-            <span aria-hidden="true">—</span>
-            <span className="sr-only">No change for you</span>
-          </span>
         ) : (
-          <CurrencyText
-            amount={impact}
-            showSign
-            semantic
-            className="text-mono-md font-semibold block"
-          />
+          <ImpactAmount expense={e} currentUserId={currentUserId} />
         )}
       </div>
     </motion.button>

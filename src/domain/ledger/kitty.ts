@@ -1,6 +1,6 @@
 import type { Expense, Group, Settlement } from "@/domain/types";
 import { formatINR } from "@/domain/ledger/format";
-import { toPaise, isActiveExpense, computeGroupBalances } from "@/domain/ledger/balances";
+import { toPaise, isActiveExpense, computeGroupBalances, shareOf } from "@/domain/ledger/balances";
 
 /**
  * Computes remaining Trip Kitty Pool balance in integer paise:
@@ -173,4 +173,24 @@ export function kittyExpenseError(input: KittyExpenseCheckInput): string | null 
 export function computeKittyPoolBalance(expenses: Expense[]): number {
   const paise = computeKittyRemainingPaise(expenses);
   return paise === 0 ? 0 : paise / 100;
+}
+
+type KittyFields = Pick<Expense, "kind" | "source">;
+
+/** Money going into, out of, or spent from the pot: nobody lent or borrowed, so never shown as owed. */
+export function isKittyMoney(e: KittyFields): boolean {
+  return e.source === "kitty" || e.kind === "kitty_topup" || e.kind === "kitty_refund";
+}
+
+/** The part of a kitty movement that is this person's own money. A holder receiving a top-up has none. */
+export function ownKittyAmount(e: Expense, me: string): number {
+  if (e.kind === "kitty_topup") return e.paidBy === me ? e.amount : 0;
+  return shareOf(e.splits, me) ?? 0;
+}
+
+/** The "who paid" part of an expense row, before the amount. */
+export function paidLine(e: KittyFields, payerLabel: string): string {
+  if (e.kind === "kitty_topup") return `${payerLabel} topped up`;
+  if (e.kind === "kitty_refund") return "Returned";
+  return e.source === "kitty" ? "From kitty" : `${payerLabel} paid`;
 }

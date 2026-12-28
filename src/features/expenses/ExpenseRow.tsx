@@ -3,7 +3,6 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import {
   expenseStatusOf,
-  getUserImpactOnExpense,
   isExpenseLocked,
 } from "@/domain/ledger/balances";
 import { formatINR, formatShortDate } from "@/domain/ledger/format";
@@ -14,7 +13,8 @@ import {
 } from "@/features/expenses/ExpenseConfirmation";
 import { Button } from "@/components/Button";
 import { ConfirmAction } from "@/components/ConfirmAction";
-import { CurrencyText } from "@/components/CurrencyText";
+import { ImpactAmount } from "@/features/expenses/ImpactAmount";
+import { isKittyMoney, paidLine } from "@/domain/ledger/kitty";
 import { CategoryGlyph, Icon } from "@/components/Icon";
 import { rowMotionProps } from "@/components/motion";
 import { StatusTag } from "@/components/StatusTag";
@@ -74,10 +74,6 @@ export function ExpenseRow({
       ? "You"
       : payer?.name.split(" ")[0] ?? "?";
 
-  const impact = currentUserId
-    ? getUserImpactOnExpense(expense, currentUserId)
-    : 0;
-  const isSettled = Math.abs(impact) < 0.01;
   const locked = isExpenseLocked(expense, memberIds, people);
   const canMutate =
     !locked &&
@@ -160,7 +156,7 @@ export function ExpenseRow({
               )}
             </div>
             <p className="text-body-sm text-light-on-surface-muted truncate mt-0.5">
-              {formatShortDate(expense.date)} · {payerLabel} paid{" "}
+              {formatShortDate(expense.date)} · {paidLine(expense, payerLabel)}{" "}
               <span>{formatINR(expense.amount)}</span>
             </p>
           </div>
@@ -176,18 +172,8 @@ export function ExpenseRow({
                 people={people}
                 currentUserId={currentUserId}
               />
-            ) : isSettled ? (
-              <span className="text-mono-md text-light-on-surface-muted">
-                <span aria-hidden="true">—</span>
-                <span className="sr-only">No change for you</span>
-              </span>
             ) : (
-              <CurrencyText
-                amount={impact}
-                showSign
-                semantic
-                className="text-mono-md font-semibold"
-              />
+              <ImpactAmount expense={expense} currentUserId={currentUserId} />
             )}
             {isDisputed && <StatusTag tone="coral">Disputed</StatusTag>}
           </div>
@@ -237,7 +223,7 @@ export function ExpenseRow({
                     s.personId === currentUserId
                       ? "You"
                       : s.name || member?.name.split(" ")[0] || "?";
-                  const isPayer = s.personId === expense.paidBy;
+                  const isPayer = !isKittyMoney(expense) && s.personId === expense.paidBy;
 
                   return (
                     <span

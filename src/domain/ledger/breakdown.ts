@@ -6,10 +6,10 @@ import {
   shareOf,
   toPaise,
 } from "@/domain/ledger/balances";
-import { computeGroupBalancesWithKitty } from "@/domain/ledger/kitty";
+import { computeGroupBalancesWithKitty, isKittyMoney, ownKittyAmount } from "@/domain/ledger/kitty";
 import type { Expense, Group, Settlement } from "@/domain/types";
 
-/** One person's balance in a group, taken apart: paid − share + sent − received + kitty = balance. */
+/** One person's balance in a group, taken apart: paid − share + sent − received − returned + kitty = balance. */
 export function balanceBreakdown(
   group: Group,
   expenses: Expense[],
@@ -21,13 +21,33 @@ export function balanceBreakdown(
   let sent = 0;
   let received = 0;
   let pendingSent = 0;
+  let returned = 0;
+  let handled = 0;
   const items: { expense: Expense; impact: number }[] = [];
   for (const expense of expenses) {
     if (!isActiveExpense(expense)) continue;
-    share += toPaise(shareOf(expense.splits, me) ?? 0);
-    if (expense.paidBy === me) paid += toPaise(expense.amount);
-    const impact = getUserImpactOnExpense(expense, me);
-    if (impact !== 0) items.push({ expense, impact });
+    const net = getUserImpactOnExpense(expense, me);
+    if (!isKittyMoney(expense)) {
+      share += toPaise(shareOf(expense.splits, me) ?? 0);
+      if (expense.paidBy === me) paid += toPaise(expense.amount);
+      if (net !== 0) items.push({ expense, impact: net });
+      continue;
+    }
+    // Only their own money is named; whatever else passed through a holder's hands stays in `handled`.
+    const own = ownKittyAmount(expense, me);
+    let named = 0;
+    if (expense.kind === "kitty_topup") {
+      paid += toPaise(own);
+      named = toPaise(own);
+    } else if (expense.kind === "kitty_refund") {
+      returned += toPaise(own);
+      named = -toPaise(own);
+    } else {
+      share += toPaise(own);
+      named = -toPaise(own);
+    }
+    handled += toPaise(net) - named;
+    if (own !== 0) items.push({ expense, impact: own });
   }
   for (const st of settlements) {
     const status = settlementStatusOf(st);
@@ -45,7 +65,8 @@ export function balanceBreakdown(
     sent: sent / 100,
     received: received / 100,
     pendingSent: pendingSent / 100,
-    kitty: (toPaise(balance) - toPaise(raw)) / 100,
+    returned: returned / 100,
+    kitty: (toPaise(balance) - toPaise(raw) + handled) / 100,
     balance,
     items,
   };
