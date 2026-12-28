@@ -23,6 +23,11 @@ describe("what search engines read", () => {
     expect(page.querySelector('meta[name="description"]')?.getAttribute("content")).toMatch(/split.*UPI/i);
   });
 
+  it("tells search engines the site is called Splitr, not the host", () => {
+    const data = JSON.parse(page.querySelector('script[type="application/ld+json"]')!.textContent!);
+    expect(data).toMatchObject({ "@type": "WebSite", name: "Splitr", url: "https://splitr-gray.vercel.app/" });
+  });
+
   it("has landing text and questions in the HTML itself", () => {
     const landing = page.querySelector("#landing")!;
     expect(landing.querySelector("h2")).not.toBeNull();
