@@ -28,6 +28,15 @@ describe("what search engines read", () => {
     expect(data).toMatchObject({ "@type": "WebSite", name: "Splitr", url: "https://splitr-gray.vercel.app/" });
   });
 
+  it("explains the trip kitty, payment confirmation and flags", () => {
+    const text = page.querySelector("#landing")!.textContent!;
+    expect(text).toMatch(/trip kitty/i);
+    expect(text).toMatch(/set aside/i);
+    expect(text).toMatch(/only after they confirm/i);
+    expect(text).toMatch(/flag it/i);
+    expect(text).toMatch(/free alternative to Splitwise/i);
+  });
+
   it("has landing text and questions in the HTML itself", () => {
     const landing = page.querySelector("#landing")!;
     expect(landing.querySelector("h2")).not.toBeNull();

@@ -18,6 +18,8 @@ import type {
 import { ExpenseRow } from "@/features/expenses/ExpenseRow";
 import { GroupLedgerView } from "@/pages/group/GroupLedgerView";
 import { ExpenseDetailModal } from "@/features/expenses/ExpenseDetailModal";
+import { ExpenseConfirmationPanel } from "@/features/expenses/ExpenseConfirmation";
+import { optimisticConfirmation } from "@/lib/ledger/mappers";
 import { ExpenseFormModal } from "@/features/expenses/ExpenseFormModal";
 
 const mockHookState = vi.hoisted(() => ({
@@ -380,6 +382,34 @@ describe("trip kitty rules (UI)", () => {
         splits: [expect.objectContaining({ personId: "u1", share: 500 })],
       })
     );
+  });
+
+  it("a top-up saved offline waits for the holder, unless the holder made it", () => {
+    const top = { kind: "kitty_topup" as const, paid_by: "u2", split_details: [{ id: "u1", share: 5 }] };
+    expect(optimisticConfirmation(top, "u2")).toEqual({ status: "pending", pendingPayerIds: ["u1"] });
+    expect(optimisticConfirmation({ ...top, paid_by: "u1" }, "u1").status).toBe("active");
+  });
+
+  it("lets the holder add their own money", () => {
+    expect(
+      kittyExpenseError({
+        kind: "kitty_topup",
+        paidBy: "u1",
+        requesterId: "u1",
+        kittyEnabled: true,
+        kittyHolderId: "u1",
+        splits: [{ personId: "u1", share: 10 }],
+        amount: 10,
+      })
+    ).toBeNull();
+  });
+
+  it("asks the holder whether the money arrived, not whether they paid", () => {
+    const waiting: Expense = { ...topup, id: "k3", status: "pending", pendingPayerIds: ["u1"] };
+    render(
+      <ExpenseConfirmationPanel expense={waiting} people={mockHookState.people} currentUserId="u1" canAct isCreator={false} />
+    );
+    expect(screen.getByTestId("expense-pending-panel")).toHaveTextContent("Did you receive this money?");
   });
 
   it("kittyExpenseError mirrors the server rules", () => {

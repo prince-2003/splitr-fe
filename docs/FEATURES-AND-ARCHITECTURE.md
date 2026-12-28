@@ -275,7 +275,8 @@ Every screen that says who should pay whom (group page, dashboard, friends list,
   - Group owners can enable **Trip Kitty Pool** and assign a `kittyHolder` in `GroupShareMembersModal` Settings (`PATCH /groups/:groupId`).
   - Expenses carry optional `kind` (`'standard' | 'kitty_topup' | 'kitty_refund'`) and `source` (`'personal' | 'kitty'`) metadata preserved across drafts and offline conflicts.
   - `GroupLedgerView` displays a **Trip Kitty Pool** card computing remaining integer-paise pool balance (`computeKittyRemainingPaise` in `domain/ledger/kitty.ts`: top-ups minus kitty-sourced expenses and refunds) with quick **Top up Kitty**, **Pay from Kitty**, and **Refund Kitty** actions.
-  - **Server-enforced rules:** the backend rejects (`400`) top-ups not paid by the contributor or not split 100% to the holder, holder self-top-ups, and kitty spends/refunds not recorded and paid by the holder; refunds above the remaining pool return `409`. The UI mirrors these rules but the server is authoritative.
+  - **Holder confirms top-ups:** another member's top-up is `pending` (not in the pool or balances) until the holder confirms receiving the money, or rejects it; editing it asks again. The holder's own top-up counts at once. Top-ups recorded before this rule stay counted.
+  - **Server-enforced rules:** the backend rejects (`400`) top-ups not paid by the contributor or not split 100% to the holder, and kitty spends/refunds not recorded and paid by the holder; refunds above the remaining pool return `409`. The UI mirrors these rules but the server is authoritative.
 
 ### 7.5 GDPR Data Export & Two-Step Account Deletion
 - **Why It Was Created:** Users must be able to take a portable copy of their financial data and erase personal identity from the platform without falsifying friends' active group balances.

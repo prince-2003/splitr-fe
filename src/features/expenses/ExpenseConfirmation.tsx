@@ -128,7 +128,11 @@ export function ExpenseConfirmationPanel({
         <span className="font-semibold">
           {pendingStatusLabel(expense, people, currentUserId)}.
         </span>{" "}
-        {awaitingMe ? "Did you pay this?" : "Not counted until then."}
+        {!awaitingMe
+          ? "Not counted until then."
+          : expense.kind === "kitty_topup"
+            ? "Did you receive this money?"
+            : "Did you pay this?"}
       </p>
 
       {awaitingMe && !rejectOpen && (

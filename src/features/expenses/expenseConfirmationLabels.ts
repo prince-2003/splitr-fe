@@ -21,7 +21,9 @@ function joinNames(names: string[]): string {
 export function pendingPayerIdsOf(expense: Expense): string[] {
   if (expenseStatusOf(expense) !== "pending") return [];
   const ids = expense.pendingPayerIds ?? [];
-  return ids.length > 0 ? ids : expense.paidBy ? [expense.paidBy] : [];
+  if (ids.length > 0) return ids;
+  const fallback = expense.kind === "kitty_topup" ? expense.splits[0]?.personId : expense.paidBy;
+  return fallback ? [fallback] : [];
 }
 
 export function isAwaitingMyConfirmation(expense: Expense, currentUserId: string): boolean {

@@ -146,7 +146,6 @@ export function kittyExpenseError(input: KittyExpenseCheckInput): string | null 
     if (input.paidBy !== input.requesterId) {
       return "You can only top up the kitty with your own money. You must be the payer.";
     }
-    if (input.paidBy === holder) return "The kitty holder can't top up the kitty to themselves.";
     const nonZero = input.splits.filter((s) => toPaise(s.share) !== 0);
     if (
       nonZero.length !== 1 ||

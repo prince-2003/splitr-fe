@@ -80,13 +80,17 @@ export function mapRawExpense(groupId: string, e: RawExpense): Expense {
   };
 }
 
-/** Mirrors the server: naming someone else as payer makes the expense wait for them. */
+/**
+ * Mirrors the server: naming someone else as payer makes the expense wait for them, and a kitty
+ * top-up waits for the holder (its only split) to confirm receiving the money.
+ */
 export function optimisticConfirmation(
-  paidBy: string | undefined,
+  payload: { kind?: Expense["kind"]; paid_by?: string; split_details: { id: string }[] },
   requesterId: string | null | undefined
 ): Pick<Expense, "status" | "pendingPayerIds"> {
-  if (paidBy && requesterId && paidBy !== requesterId) {
-    return { status: "pending", pendingPayerIds: [paidBy] };
+  const confirmer = payload.kind === "kitty_topup" ? payload.split_details[0]?.id : payload.paid_by;
+  if (confirmer && requesterId && confirmer !== requesterId) {
+    return { status: "pending", pendingPayerIds: [confirmer] };
   }
   return { status: "active", pendingPayerIds: undefined };
 }

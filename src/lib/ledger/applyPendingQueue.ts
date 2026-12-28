@@ -30,7 +30,7 @@ export function applyPendingQueue(
         ...(item.payload.notes ? { notes: item.payload.notes } : {}),
         ...(item.payload.kind ? { kind: item.payload.kind } : {}),
         ...(item.payload.source ? { source: item.payload.source } : {}),
-        ...optimisticConfirmation(item.payload.paid_by, userId),
+        ...optimisticConfirmation(item.payload, userId),
         splits: item.payload.split_details.map((s) => ({
           personId: s.id,
           name: peopleMap.get(s.id)?.name,
@@ -60,7 +60,7 @@ export function applyPendingQueue(
               ...(item.payload.source !== undefined
                 ? { source: item.payload.source }
                 : {}),
-              ...optimisticConfirmation(item.payload.paid_by, userId),
+              ...optimisticConfirmation({ ...item.payload, kind: item.payload.kind ?? e.kind }, userId),
               splits: item.payload.split_details.map((s) => ({
                 personId: s.id,
                 name: peopleMap.get(s.id)?.name,
