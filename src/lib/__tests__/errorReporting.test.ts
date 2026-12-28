@@ -132,4 +132,23 @@ describe("initErrorReporting", () => {
     expect(sentryImport).not.toHaveBeenCalled();
     add.mockRestore();
   });
+
+  it("sends nothing until something breaks: no per-visit session ping", async () => {
+    vi.stubEnv("VITE_SENTRY_DSN", "https://key@o1.ingest.sentry.io/1");
+    vi.stubEnv("PROD", true);
+    const idle = vi.fn((run: () => void) => run());
+    vi.stubGlobal("requestIdleCallback", idle);
+    const { init } = await import("@sentry/browser");
+
+    initErrorReporting();
+    await vi.waitFor(() => expect(init).toHaveBeenCalled());
+
+    const { integrations } = vi.mocked(init).mock.calls[0][0]!;
+    const defaults = [{ name: "BrowserSession" }, { name: "GlobalHandlers" }];
+    expect((integrations as (d: typeof defaults) => typeof defaults)(defaults)).toEqual([
+      { name: "GlobalHandlers" },
+    ]);
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
 });

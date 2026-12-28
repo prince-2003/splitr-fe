@@ -193,6 +193,8 @@ function start(): void {
             urlQueryParams: false,
           },
           maxBreadcrumbs: 30,
+          // Errors only: the default session integration pings Sentry on every visit.
+          integrations: (defaults) => defaults.filter((i) => i.name !== "BrowserSession"),
           ignoreErrors: IGNORE_ERRORS,
           denyUrls: DENY_URLS,
           beforeSend: scrubEvent,
