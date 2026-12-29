@@ -51,7 +51,7 @@ describe("landing text visibility", () => {
     expect(canonical()).toBe(`${window.location.origin}/`);
   });
 
-  it.each(["/privacy", "/?group=abc&secret=x"])("is hidden on %s", (url) => {
+  it.each(["/privacy", "/?group=abc&secret=x", "/#group=abc&secret=x"])("is hidden on %s", (url) => {
     window.history.replaceState(null, "", url);
     boot();
     expect(hidden()).toBe(true);

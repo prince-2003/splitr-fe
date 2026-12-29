@@ -35,5 +35,5 @@
   } catch (e) {
     // Unreadable: treat as signed out.
   }
-  if (signedIn || path !== "/" || window.location.search) root.classList.add("no-landing");
+  if (signedIn || path !== "/" || window.location.search || window.location.hash.indexOf("#group=") === 0 || window.location.hash.indexOf("#accountLink=") === 0) root.classList.add("no-landing");
 })();

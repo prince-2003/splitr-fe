@@ -6,6 +6,7 @@ import { clearPersistedQueryCache, invalidateGroupQueries, invalidateUserGroups,
 import { queryKeys } from "@/lib/queryKeys";
 import type { StateCreator } from "zustand";
 import { holdChanges, purgeForeignSessionTokens, isTokenForUser, PAIRING_LINK_TTL_MS } from "@/store/helpers";
+import { linkParams } from "@/lib/linkParams";
 import { pairing, clearPairingInFlight } from "@/store/pairing";
 import type { AppStore, IncomingApproval, DevicesSlice } from "@/store/types";
 import { dropPushSubscription } from "@/store/push";
@@ -163,7 +164,7 @@ export const createDevicesSlice: StateCreator<
           ? trimmed
           : `${window.location.origin}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`
       );
-      params = parsed.searchParams;
+      params = linkParams(parsed);
     } catch {
       throw new Error("That does not look like a valid Splitr link.");
     }

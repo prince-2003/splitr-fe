@@ -15,6 +15,7 @@ import { initTheme } from "@/lib/theme";
 import { initErrorReporting } from "@/lib/errorReporting";
 import { restoreNavFromUrl } from "@/app/routing/navUrl";
 import { resolvePublicRoute } from "@/app/routing/publicRoutes";
+import { adoptHashLink } from "@/lib/linkParams";
 import App from "@/app/App";
 import "@/index.css";
 
@@ -51,6 +52,13 @@ const updateSW = registerSW({
       }
     }, 30 * 60 * 1000);
   },
+});
+
+// Before anything reads the URL. A link opened in a tab already on the app only changes the
+// fragment, so reload to take it in (the fragment still never leaves the browser).
+adoptHashLink();
+window.addEventListener("hashchange", () => {
+  if (/^#(group|accountLink)=/.test(window.location.hash)) window.location.reload();
 });
 
 initTheme();

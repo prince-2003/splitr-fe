@@ -1,5 +1,6 @@
 import type { NavSection } from "@/domain/types";
 import { useAppStore } from "@/store";
+import { LINK_PARAMS } from "@/lib/linkParams";
 
 /**
  * The page the user is on is mirrored into the URL (`?group=<id>` or
@@ -12,9 +13,6 @@ const URL_VIEWS: ReadonlySet<NavSection> = new Set<NavSection>([
   "devices",
   "account",
 ]);
-
-/** Params that mark an invite / sign-in link rather than a plain page URL. */
-const LINK_PARAMS = ["secret", "claim", "link", "accountLink"] as const;
 
 const GROUP_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
