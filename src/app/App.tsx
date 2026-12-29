@@ -156,7 +156,7 @@ export default function App() {
   const actions = useOverlayActions(overlays, {
     canAddExpense,
     verifiedGroupId,
-    activeGroupArchivedAt: activeGroupObj?.archivedAt,
+    activeGroup: activeGroupObj,
   });
   const { handleOpenNewExpense, handleSplitWithFriend, handleAddPeopleWithFriend } = actions;
 

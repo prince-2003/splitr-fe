@@ -42,6 +42,10 @@ export interface Group {
   createdAt?: string;
   archivedAt?: string | null;
   isDirect?: boolean;
+  /** The id of the person who must still accept this direct ledger; null once accepted. */
+  directPendingAcceptBy?: string | null;
+  /** Set when the invited person declined; the ledger stays inert, same as pending. */
+  directDeclinedAt?: string | null;
   kittyEnabled?: boolean;
   kittyHolder?: string | null;
   kittyLog?: KittyLogEntry[];

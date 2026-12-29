@@ -208,4 +208,33 @@ export const groupsApi = {
     return handleJson<void>(res);
   },
 
+  /** Only the invited side of a pending direct ledger may call these. */
+  async acceptDirectGroup(groupId: string, personId: string, nonce: string) {
+    const apiPath = `/groups/${groupId}/direct/accept`;
+    const headers = await buildSignedGroupHeaders(
+      groupId,
+      "POST",
+      apiPath,
+      "",
+      personId,
+      nonce
+    );
+    const res = await fetch(`${BASE}${apiPath}`, { method: "POST", headers });
+    return handleJson<RawGroupDetail>(res);
+  },
+
+  async declineDirectGroup(groupId: string, personId: string, nonce: string) {
+    const apiPath = `/groups/${groupId}/direct/decline`;
+    const headers = await buildSignedGroupHeaders(
+      groupId,
+      "POST",
+      apiPath,
+      "",
+      personId,
+      nonce
+    );
+    const res = await fetch(`${BASE}${apiPath}`, { method: "POST", headers });
+    return handleJson<RawGroupDetail>(res);
+  },
+
 };

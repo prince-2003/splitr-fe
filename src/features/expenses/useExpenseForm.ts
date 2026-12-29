@@ -1,3 +1,4 @@
+import { closedToExpensesReason } from "@/domain/directLedger";
 import {
   useCallback,
   useLayoutEffect,
@@ -62,7 +63,7 @@ export function useExpenseForm({
   const writableGroups = useMemo(
     () =>
       groups.filter(
-        (g) => !g.archivedAt && isTokenForUser(tokens[g.id], currentUserId, true)
+        (g) => !closedToExpensesReason(g) && isTokenForUser(tokens[g.id], currentUserId, true)
       ),
     [groups, tokens, currentUserId]
   );

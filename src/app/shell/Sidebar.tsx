@@ -1,3 +1,4 @@
+import { closedToExpensesReason } from "@/domain/directLedger";
 import { motion } from "motion/react";
 import { isTokenForUser, useAppStore } from "@/store";
 import type { Expense, Group, Settlement } from "@/domain/types";
@@ -53,8 +54,8 @@ export function Sidebar({
   const archivedVisibleGroups = visibleGroups.filter((g) => !!g.archivedAt);
   const canCreateExpense =
     !!currentUser &&
-    activeVisibleGroups.some((g) =>
-      isTokenForUser(tokens[g.id], currentUserId, true)
+    activeVisibleGroups.some(
+      (g) => !closedToExpensesReason(g) && isTokenForUser(tokens[g.id], currentUserId, true)
     );
 
   return (

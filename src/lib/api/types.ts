@@ -20,6 +20,8 @@ export interface RawUserGroup {
   createdAt?: string;
   archivedAt?: string | null;
   isDirect?: boolean;
+  directPendingAcceptBy?: string | null;
+  directDeclinedAt?: string | null;
   kittyEnabled?: boolean;
   kittyHolder?: string | null;
   kittyLog?: import("@/domain/types").KittyLogEntry[];
@@ -36,6 +38,8 @@ export interface RawGroupDetail {
   createdAt?: string;
   archivedAt?: string | null;
   isDirect?: boolean;
+  directPendingAcceptBy?: string | null;
+  directDeclinedAt?: string | null;
   kittyEnabled?: boolean;
   kittyHolder?: string | null;
   kittyLog?: import("@/domain/types").KittyLogEntry[];

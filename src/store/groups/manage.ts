@@ -18,6 +18,8 @@ export const createManageActions: StateCreator<
     | "updateGroup"
     | "archiveGroup"
     | "leaveGroup"
+    | "acceptDirectGroup"
+    | "declineDirectGroup"
   >
 > = (set, get) => ({
   transferOwnership: async (groupId, newOwnerId) => {
@@ -108,5 +110,39 @@ export const createManageActions: StateCreator<
     queryClient.removeQueries({ queryKey: ["group", groupId] });
     await invalidateUserGroups(userId);
     get().pushToast("Left group", "info");
+  },
+
+  acceptDirectGroup: async (groupId) => {
+    if (!navigator.onLine) {
+      throw new Error("You're offline. Reconnect to accept.");
+    }
+    const t = get().tokens[groupId];
+    const personId = t?.personId || get().currentUser?.id;
+    if (!t?.keyRegistered || !personId) {
+      throw new Error("Please open this group first.");
+    }
+    await api.acceptDirectGroup(groupId, personId, generateNonce());
+    get().pushToast("Accepted", "success");
+    await Promise.all([
+      invalidateGroupQueries(groupId),
+      invalidateUserGroups(get().currentUser?.id),
+    ]);
+  },
+
+  declineDirectGroup: async (groupId) => {
+    if (!navigator.onLine) {
+      throw new Error("You're offline. Reconnect to decline.");
+    }
+    const t = get().tokens[groupId];
+    const personId = t?.personId || get().currentUser?.id;
+    if (!t?.keyRegistered || !personId) {
+      throw new Error("Please open this group first.");
+    }
+    await api.declineDirectGroup(groupId, personId, generateNonce());
+    get().pushToast("Declined", "info");
+    await Promise.all([
+      invalidateGroupQueries(groupId),
+      invalidateUserGroups(get().currentUser?.id),
+    ]);
   },
 });

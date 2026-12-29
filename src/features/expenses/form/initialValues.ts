@@ -1,4 +1,5 @@
 import { inferCategory } from "@/domain/categories";
+import { closedToExpensesReason } from "@/domain/directLedger";
 import { shareOf } from "@/domain/ledger/balances";
 import { buildEvenPctMap } from "@/domain/ledger/splits";
 import { isTokenForUser } from "@/store";
@@ -66,7 +67,7 @@ function pickGroup(ctx: InitialContext, ...preferred: (string | null | undefined
     (id) =>
       id &&
       isTokenForUser(tokens[id], currentUserId, true) &&
-      !groups.find((g) => g.id === id)?.archivedAt
+      !closedToExpensesReason(groups.find((g) => g.id === id))
   );
   return usable || writableGroups[0]?.id || groups[0]?.id || "";
 }

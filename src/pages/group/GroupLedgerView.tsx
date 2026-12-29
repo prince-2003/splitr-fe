@@ -90,7 +90,13 @@ export function GroupLedgerView({
   focusedExpenseId = null,
   onClearFocusedExpense,
 }: GroupLedgerViewProps) {
-  const { currentUser, tokens, activeGroupId } = useAppStore();
+  const {
+    currentUser,
+    tokens,
+    activeGroupId,
+    acceptDirectGroup,
+    declineDirectGroup,
+  } = useAppStore();
 
   const currentUserId = currentUser?.id ?? "";
 
@@ -110,6 +116,13 @@ export function GroupLedgerView({
     activeGroup && isTokenForUser(activeGroupTokens, currentUserId, true)
   );
   const isArchived = Boolean(activeGroup?.archivedAt);
+  const isDirectDeclined = Boolean(activeGroup?.directDeclinedAt);
+  const isDirectPending = Boolean(
+    activeGroup?.directPendingAcceptBy && !isDirectDeclined
+  );
+  const isInvitedPerson =
+    isDirectPending && activeGroup?.directPendingAcceptBy === currentUserId;
+  const isDirectBlocked = isDirectPending || isDirectDeclined;
   const isDirectGroup = Boolean(
     activeGroup &&
       (activeGroup.isDirect ??
@@ -127,6 +140,10 @@ export function GroupLedgerView({
       .map((id) => personById(id))
       .filter((p): p is Person => Boolean(p));
   }, [activeGroup, personById]);
+
+  const inviterName = isInvitedPerson
+    ? activeGroupMembers.find((p) => p.id !== currentUserId)?.name
+    : undefined;
 
   const groupExpenses = useMemo(() => {
     if (!activeGroup) return [];
@@ -215,6 +232,12 @@ export function GroupLedgerView({
         isArchived={isArchived}
         groupError={groupErrors[activeGroup.id]}
         onJoinGroup={onJoinGroup}
+        isDirectPending={isDirectPending}
+        isDirectDeclined={isDirectDeclined}
+        isInvitedPerson={isInvitedPerson}
+        inviterName={inviterName}
+        onAcceptDirect={() => acceptDirectGroup(activeGroup.id)}
+        onDeclineDirect={() => declineDirectGroup(activeGroup.id)}
       />
 
       <AttentionCard
@@ -253,7 +276,7 @@ export function GroupLedgerView({
           groupExpenses={groupExpenses}
           people={people}
           hasWriteAccess={hasWriteAccess}
-          isArchived={isArchived}
+          isArchived={isArchived || isDirectBlocked}
           onPrefillExpense={onPrefillExpense}
         />
 
@@ -262,7 +285,7 @@ export function GroupLedgerView({
           currentUserId={currentUserId}
           templates={templates}
           hasWriteAccess={hasWriteAccess}
-          isArchived={isArchived}
+          isArchived={isArchived || isDirectBlocked}
           isDirectGroup={isDirectGroup}
           onPrefillExpense={onPrefillExpense}
         />
@@ -280,7 +303,7 @@ export function GroupLedgerView({
           memberIds={activeGroup.memberIds}
           isLoading={isLoading}
           hasWriteAccess={hasWriteAccess}
-          isArchived={isArchived}
+          isArchived={isArchived || isDirectBlocked}
           hasActiveFilters={hasActiveFilters}
           onClearFilters={clearFilters}
           rowState={{ expandedId, setExpandedId, recentlySyncedIds }}
@@ -302,7 +325,7 @@ export function GroupLedgerView({
           settlements={settlements}
           people={people}
           hasWriteAccess={hasWriteAccess}
-          isArchived={isArchived}
+          isArchived={isArchived || isDirectBlocked}
           hasMore={Boolean(hasMoreSettlementsByGroup[activeGroup.id])}
           loadingOlder={loadingOlderSettlementsGroupId === activeGroup.id}
           onLoadOlder={

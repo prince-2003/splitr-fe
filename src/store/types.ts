@@ -404,6 +404,8 @@ export interface GroupsSlice {
   ) => Promise<void>;
   archiveGroup: (groupId: string, archived: boolean) => Promise<void>;
   leaveGroup: (groupId: string) => Promise<void>;
+  acceptDirectGroup: (groupId: string) => Promise<void>;
+  declineDirectGroup: (groupId: string) => Promise<void>;
   createGroup: (payload: {
     name: string;
     category: string;

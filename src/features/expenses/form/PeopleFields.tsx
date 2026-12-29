@@ -1,5 +1,6 @@
 import { isTokenForUser } from "@/store";
 import { SelectDropdown } from "@/components/SelectDropdown";
+import { closedToExpensesReason } from "@/domain/directLedger";
 import type { UseExpenseFormResult } from "@/features/expenses/form/types";
 import type { Group, GroupTokens } from "@/domain/types";
 
@@ -30,7 +31,7 @@ export function PeopleFields({ form, groups, tokens, currentUserId, isEditing }:
           disabled={isEditing}
           options={groups.map((g) => {
             const canWrite =
-              !g.archivedAt &&
+              !closedToExpensesReason(g) &&
               isTokenForUser(tokens[g.id], currentUserId, true);
             return {
               value: g.id,
@@ -38,9 +39,13 @@ export function PeopleFields({ form, groups, tokens, currentUserId, isEditing }:
               disabled: !canWrite,
               hint: g.archivedAt
                 ? "(Archived)"
-                : !canWrite
-                  ? "(View-only)"
-                  : undefined,
+                : g.directDeclinedAt
+                  ? "(Declined)"
+                  : g.directPendingAcceptBy
+                    ? "(Invite pending)"
+                    : !canWrite
+                      ? "(View-only)"
+                      : undefined,
             };
           })}
         />

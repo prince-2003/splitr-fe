@@ -1,3 +1,4 @@
+import { closedToExpensesReason } from "@/domain/directLedger";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { hasTrustedAccountToken, isTokenForUser, useAppStore } from "@/store";
@@ -198,7 +199,7 @@ export function AppShell({
   const canCreateExpense =
     !!currentUser &&
     visibleGroups.some(
-      (g) => !g.archivedAt && isTokenForUser(tokens[g.id], currentUserId, true)
+      (g) => !closedToExpensesReason(g) && isTokenForUser(tokens[g.id], currentUserId, true)
     );
 
   const justSynced = useJustSynced(isSyncingQueue, pendingQueue.length, conflicts.length);

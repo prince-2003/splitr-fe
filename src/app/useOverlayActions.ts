@@ -1,19 +1,23 @@
 import { useCallback } from "react";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useAppStore } from "@/store";
-import type { Person } from "@/domain/types";
+import { closedToExpensesReason } from "@/domain/directLedger";
+import type { RawGroupDetail } from "@/lib/api";
+import { queryClient } from "@/lib/queryClient";
+import { queryKeys } from "@/lib/queryKeys";
+import type { Group, Person } from "@/domain/types";
 import type { Overlays } from "@/app/useOverlays";
 
 interface OverlayActionsContext {
   canAddExpense: boolean;
   verifiedGroupId: string | null;
-  activeGroupArchivedAt: string | null | undefined;
+  activeGroup: Group | undefined;
 }
 
 /** Handlers that open expense/friend/recovery overlays from several views. */
 export function useOverlayActions(
   overlays: Overlays,
-  { canAddExpense, verifiedGroupId, activeGroupArchivedAt }: OverlayActionsContext
+  { canAddExpense, verifiedGroupId, activeGroup }: OverlayActionsContext
 ) {
   const { ensureDirectGroup, generateMemberRecoveryUrl, setActiveNav, pushToast } =
     useAppStore();
@@ -36,16 +40,15 @@ export function useOverlayActions(
         ? "Sign in to add expenses."
         : !verifiedGroupId
           ? "Confirm this device or join a group to add expenses."
-          : activeGroupArchivedAt
-            ? "This group is archived. Expenses can't be added to it."
-            : "You're only viewing this group. Join it to add expenses.";
+          : closedToExpensesReason(activeGroup) ??
+            "You're only viewing this group. Join it to add expenses.";
       st.pushToast(reason, "info");
       return;
     }
     setEditingExpense(null);
     setExpensePrefill(null);
     setExpenseModalOpen(true);
-  }, [canAddExpense, verifiedGroupId, activeGroupArchivedAt, setEditingExpense, setExpensePrefill, setExpenseModalOpen]);
+  }, [canAddExpense, verifiedGroupId, activeGroup, setEditingExpense, setExpensePrefill, setExpenseModalOpen]);
 
   const handleSplitWithFriend = async (friend: Person) => {
     if (splittingFriendId) return;
@@ -54,6 +57,13 @@ export function useOverlayActions(
       const groupId = await ensureDirectGroup(friend.id, friend);
       if (groupId) {
         setActiveNav("group", groupId);
+        const reason = closedToExpensesReason(
+          queryClient.getQueryData<RawGroupDetail>(queryKeys.groupDetail(groupId))
+        );
+        if (reason) {
+          pushToast(reason, "info");
+          return;
+        }
         setEditingExpense(null);
         setExpensePrefill(null);
         setExpenseModalOpen(true);

@@ -214,6 +214,8 @@ export function toGroup(g: RawUserGroup | RawGroupDetail): Group {
     createdAt: g.createdAt,
     archivedAt: g.archivedAt ?? null,
     ...(g.isDirect !== undefined ? { isDirect: g.isDirect } : {}),
+    ...(g.directPendingAcceptBy !== undefined ? { directPendingAcceptBy: g.directPendingAcceptBy } : {}),
+    ...(g.directDeclinedAt !== undefined ? { directDeclinedAt: g.directDeclinedAt } : {}),
     ...(g.kittyEnabled !== undefined ? { kittyEnabled: g.kittyEnabled } : {}),
     ...(g.kittyHolder !== undefined ? { kittyHolder: g.kittyHolder } : {}),
     ...(g.kittyLog ? { kittyLog: g.kittyLog } : {}),

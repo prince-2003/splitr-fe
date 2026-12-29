@@ -1,4 +1,5 @@
 import { getActiveVerifiedToken, isTokenForUser, useAppStore } from "@/store";
+import { closedToExpensesReason } from "@/domain/directLedger";
 import type { Group } from "@/domain/types";
 
 /** Whether the user may add an expense from the current screen, and why not. */
@@ -15,12 +16,13 @@ export function useAddExpenseAccess(groups: Group[]) {
   const canAddExpense =
     !!currentUser &&
     !!verifiedGroupId &&
-    (activeNav !== "group" ||
-      !!(
-        activeGroupId &&
-        !activeGroupObj?.archivedAt &&
-        isTokenForUser(tokens[activeGroupId], currentUser.id, true)
-      ));
+    (activeNav === "group"
+      ? !!(
+          activeGroupId &&
+          !closedToExpensesReason(activeGroupObj) &&
+          isTokenForUser(tokens[activeGroupId], currentUser.id, true)
+        )
+      : groups.some((g) => !closedToExpensesReason(g)));
 
   return { verifiedGroupId, activeGroupObj, canAddExpense };
 }

@@ -17,3 +17,13 @@ export function directLedgerConversionMessage(friendName?: string | null): strin
   const name = (friendName || "").trim() || "your friend";
   return `Adding someone turns your 1:1 with ${name} into a group. History and balances are kept.`;
 }
+
+/** Why no expense can be added to this group, or null when one can. */
+export function closedToExpensesReason(
+  group: Pick<Group, "archivedAt" | "directPendingAcceptBy" | "directDeclinedAt"> | null | undefined
+): string | null {
+  if (group?.archivedAt) return "This group is archived. Expenses can't be added to it.";
+  if (group?.directDeclinedAt) return "This invite was declined. Expenses can't be added here.";
+  if (group?.directPendingAcceptBy) return "Expenses can be added once the invite is accepted.";
+  return null;
+}
