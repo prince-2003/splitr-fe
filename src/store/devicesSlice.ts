@@ -69,7 +69,7 @@ export const createDevicesSlice: StateCreator<
       ownerId,
       generateNonce()
     );
-    return `${window.location.origin}/?group=${groupId}&secret=${inv.groupSecret}&link=${res.linkToken}`;
+    return `${window.location.origin}/#group=${groupId}&secret=${inv.groupSecret}&link=${res.linkToken}`;
   },
 
   fetchAccountDevices: async () => {
@@ -455,7 +455,7 @@ export const createDevicesSlice: StateCreator<
       );
     }
     const res = await api.createAccountLink(user.id, generateNonce());
-    return `${window.location.origin}/?accountLink=${res.accountLinkToken}`;
+    return `${window.location.origin}/#accountLink=${res.accountLinkToken}`;
   },
 
   cancelAccountPairingLink: async () => {

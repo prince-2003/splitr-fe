@@ -38,7 +38,7 @@ describe("AccountPairingCard", () => {
     await waitFor(() =>
       expect(
         (screen.getByLabelText("Account pairing link") as HTMLInputElement).value
-      ).toContain("accountLink=tok_1")
+      ).toContain("/#accountLink=tok_1")
     );
 
     // Hiding cancels the live link on the server
@@ -55,7 +55,7 @@ describe("AccountPairingCard", () => {
     await waitFor(() =>
       expect(
         (screen.getByLabelText("Account pairing link") as HTMLInputElement).value
-      ).toContain("accountLink=tok_2")
+      ).toContain("/#accountLink=tok_2")
     );
     await act(async () => {
       unmount();

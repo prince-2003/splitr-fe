@@ -237,7 +237,7 @@ export const createCreateActions: StateCreator<
       set({ activeNav: "group", activeGroupId: groupId });
 
       if (res.created && res.claimToken && res.groupSecret) {
-        const personalUrl = `${window.location.origin}/?group=${groupId}&secret=${res.groupSecret}&claim=${res.claimToken}`;
+        const personalUrl = `${window.location.origin}/#group=${groupId}&secret=${res.groupSecret}&claim=${res.claimToken}`;
         const copied = await copyToClipboard(personalUrl);
         const expiry = formatLinkExpiry(res.claimTokenExpiresAt);
         // Browsers may refuse the copy after network calls (no user gesture

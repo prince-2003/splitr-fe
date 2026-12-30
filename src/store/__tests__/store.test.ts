@@ -685,7 +685,7 @@ describe("useAppStore critical contracts", () => {
 
     const link = await useAppStore.getState().fetchInviteLink("g1");
     expect(inviteSpy).toHaveBeenCalledWith("g1", "u1", expect.any(String));
-    expect(link).toContain("?group=g1&secret=fresh-inv-sec");
+    expect(link).toContain("/#group=g1&secret=fresh-inv-sec");
     expect(useAppStore.getState().tokens.g1.groupSecret).toBe("sec-1");
   });
 
@@ -805,7 +805,7 @@ describe("useAppStore critical contracts", () => {
       useAppStore.getState().fetchAccountPairingLink(),
     ]);
     expect(linkSpy).toHaveBeenCalledTimes(1);
-    expect(first.url).toContain("accountLink=tok_1");
+    expect(first.url).toContain("/#accountLink=tok_1");
     expect(concurrent).toEqual(first);
     expect(first.expiresAt).toBe(1_000_000 + PAIRING_LINK_TTL_MS);
 
@@ -818,13 +818,13 @@ describe("useAppStore critical contracts", () => {
     // Manual forceRefresh fetches a fresh link
     const forced = await useAppStore.getState().fetchAccountPairingLink(true);
     expect(linkSpy).toHaveBeenCalledTimes(2);
-    expect(forced.url).toContain("accountLink=tok_2");
+    expect(forced.url).toContain("/#accountLink=tok_2");
 
     // Once expired (<= 1s remaining): rotates automatically
     nowSpy.mockReturnValue(forced.expiresAt);
     const rotated = await useAppStore.getState().fetchAccountPairingLink();
     expect(linkSpy).toHaveBeenCalledTimes(3);
-    expect(rotated.url).toContain("accountLink=tok_3");
+    expect(rotated.url).toContain("/#accountLink=tok_3");
 
     // Cleared on logoutUser
     await useAppStore.getState().logoutUser();

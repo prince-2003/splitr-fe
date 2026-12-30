@@ -86,7 +86,7 @@ export const createMembersSlice: StateCreator<
         // Ignore if invite secret unavailable
       }
       if (secret) {
-        const personalUrl = `${window.location.origin}/?group=${groupId}&secret=${secret}&claim=${res.claimToken}`;
+        const personalUrl = `${window.location.origin}/#group=${groupId}&secret=${secret}&claim=${res.claimToken}`;
         const copied = await copyToClipboard(personalUrl);
         const expiry = formatLinkExpiry(res.claimTokenExpiresAt);
         get().pushToast(
@@ -118,15 +118,15 @@ export const createMembersSlice: StateCreator<
         queryKey: queryKeys.groupInvite(groupId),
         queryFn: () => api.getInviteSecret(groupId, personId, generateNonce()),
       });
-      return `${window.location.origin}/?group=${groupId}&secret=${res.groupSecret}`;
+      return `${window.location.origin}/#group=${groupId}&secret=${res.groupSecret}`;
     }
     const cached =
       (!t?.keyRegistered ? t?.groupSecret : undefined) ||
       readGuestSecret(groupId);
     if (cached) {
-      return `${window.location.origin}/?group=${groupId}&secret=${cached}`;
+      return `${window.location.origin}/#group=${groupId}&secret=${cached}`;
     }
-    return `${window.location.origin}/?group=${groupId}`;
+    return `${window.location.origin}/#group=${groupId}`;
   },
 
   getInviteExpiry: (groupId) =>
@@ -172,7 +172,7 @@ export const createMembersSlice: StateCreator<
         api.getInviteSecret(groupId, personId, generateNonce()),
       staleTime: 0,
     });
-    const url = `${window.location.origin}/?group=${groupId}&secret=${inv.groupSecret}&claim=${res.claimToken}`;
+    const url = `${window.location.origin}/#group=${groupId}&secret=${inv.groupSecret}&claim=${res.claimToken}`;
     const copied = await copyToClipboard(url);
     const expiry = formatLinkExpiry(res.expiresAt);
     get().pushToast(
@@ -199,7 +199,7 @@ export const createMembersSlice: StateCreator<
     );
     queryClient.setQueryData(queryKeys.groupInvite(groupId), res);
     get().pushToast("Invite link reset. Old links invalidated", "success");
-    return `${window.location.origin}/?group=${groupId}&secret=${res.groupSecret}`;
+    return `${window.location.origin}/#group=${groupId}&secret=${res.groupSecret}`;
   },
 
   kickMember: async (groupId, targetPersonId) => {

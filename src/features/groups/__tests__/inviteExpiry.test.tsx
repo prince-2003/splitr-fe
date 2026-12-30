@@ -127,7 +127,7 @@ describe("invite link expiry", () => {
     expect(inviteSpy.mock.calls[0].slice(0, 3)).toEqual(["g1", "u2", "u1"]);
     await waitFor(() => expect(clipboard.copyToClipboard).toHaveBeenCalled());
     const url = String(clipboard.copyToClipboard.mock.calls[0][0]);
-    expect(url).toContain("?group=g1&secret=sec-1&claim=claim-tok");
+    expect(url).toContain("/#group=g1&secret=sec-1&claim=claim-tok");
     await waitFor(() =>
       expect(
         useAppStore.getState().toasts.some((t) => /New invite link for Bob copied/.test(t.message))
